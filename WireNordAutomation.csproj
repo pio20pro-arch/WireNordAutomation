@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>WireNordAutomation</AssemblyName>
+    <RootNamespace>WireNordAutomation</RootNamespace>
+    <Product>WireNordAutomation</Product>
+    <Company>WireNordAutomation</Company>
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+    <Version>0.1.2</Version>
+    <FileVersion>0.1.2.0</FileVersion>
+    <InformationalVersion>0.1.2</InformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3351.48" />
+    <Content Remove="WebUI\dist\**\*" />
+    <None Remove="WebUI\dist\**\*" />
+    <Compile Remove="ReactUI\**\*.cs" />
+    <EmbeddedResource Remove="ReactUI\**\*.resx" />
+    <None Remove="ReactUI\**\*.cs" />
+  </ItemGroup>
+
+  <Target Name="BuildWebUi" BeforeTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)\WebUI"
+          Command="npm.cmd run build" />
+  </Target>
+
+  <Target Name="CopyWebUiForBuild" AfterTargets="Build">
+    <RemoveDir Directories="$(OutDir)dist" />
+    <ItemGroup>
+      <WebUiFiles Include="$(MSBuildProjectDirectory)\WebUI\dist\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WebUiFiles)"
+          DestinationFiles="@(WebUiFiles->'$(OutDir)dist\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyWebUiForPublish" AfterTargets="Publish">
+    <RemoveDir Directories="$(PublishDir)dist" />
+    <ItemGroup>
+      <WebUiFiles Include="$(MSBuildProjectDirectory)\WebUI\dist\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WebUiFiles)"
+          DestinationFiles="@(WebUiFiles->'$(PublishDir)dist\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>
